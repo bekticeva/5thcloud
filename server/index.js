@@ -1,5 +1,5 @@
 import express from 'express';
-import { error } from 'node:console';
+import { dir, error } from 'node:console';
 import fs from 'node:fs/promises';
 import path from 'node:path'
 
@@ -14,6 +14,26 @@ async function comparePaths(rel){
     if(full !== ROOT && !full.startsWith(ROOT + path.sep)) return null;
     return full;
 }
+
+app.get('/api/photos', async(req,res) => {    
+    try {
+        const entries = await fs.readdir(ROOT, {recursive: true})
+        const photos = [];
+
+        for (const entry of entries) {
+        const parts = entry.split(path.sep);
+        if (parts.length !== 5) continue;
+        const [camera, year, month, day, name] = parts;
+        const date = `${year}-${month}-${day}`;
+        photos.push({ camera, date, name });
+        }
+
+        res.json(photos);
+    } catch {
+        res.status(500).json({error: 'failed'})
+    }
+}
+)
 
 
 app.get('/api/list', async(req,res) => {

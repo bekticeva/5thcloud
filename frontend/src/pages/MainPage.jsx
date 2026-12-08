@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Folder from '../components/Folder.jsx'
 import { useSearchParams } from 'react-router-dom'
 import Breadcrumbs from '../components/Breadcrumbs.jsx';
+import "../index.css";
 
 function MainPage() {
   const [items, setItems] = useState([]) //lists everything in the main folder
@@ -20,23 +21,11 @@ function MainPage() {
     <div>
       <h1>5thCloud</h1>
 
-        <Breadcrumbs folder={folder} />
+        <div className="bcrumb" >
+        <Breadcrumbs folder={folder}/>
+        </div>
         <Folder name={folder || ""} items={items}/>
 
-
-
-
-{/*       <div
-        style={{
-          display: 'grid',
-          gap: 12,
-          gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
-        }}
-      >
-        {items.map((item) => (
-          <PhotoContainer key={item.name} item={item} folder={folder} />
-        ))}
-      </div> */}
     </div>
   )
 }

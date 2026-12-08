@@ -3,9 +3,9 @@ import PhotoContainer from "./PhotoContainer";
 export default function Folder({name, items}){
     return(
         <div style={{marginTop: 5}}>
-            <div>
+{/*             <div>
                 <span>📁{name}</span>
-            </div>
+            </div> */}
 
             <div>
         {items.map((item) => (
