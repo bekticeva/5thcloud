@@ -30,7 +30,7 @@ app.get('/api/photos', async(req,res) => {
         if (!stats.isFile()) continue;
         const size = stats.size;
         const photoPath = parts.join('/');
-        photos.push({ camera, date, name, size, photoPath});
+        photos.push({ camera, date, name, size, path: photoPath});
         }
 
         photos.sort((a,b) => a.camera.localeCompare(b.camera) || b.date.localeCompare(a.date) || b.name.localeCompare(a.name))
