@@ -33,6 +33,8 @@ app.get('/api/photos', async(req,res) => {
         photos.push({ camera, date, name, size, photoPath});
         }
 
+        photos.sort((a,b) => a.camera.localeCompare(b.camera) || b.date.localeCompare(a.date) || b.name.localeCompare(a.name))
+
         res.json(photos);
     } catch (err){
         console.error(err);
