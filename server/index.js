@@ -1,5 +1,6 @@
 import express from 'express';
 import { dir, error } from 'node:console';
+import { stat } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path'
 
@@ -25,11 +26,16 @@ app.get('/api/photos', async(req,res) => {
         if (parts.length !== 5) continue;
         const [camera, year, month, day, name] = parts;
         const date = `${year}-${month}-${day}`;
-        photos.push({ camera, date, name });
+        const stats = await fs.lstat(path.join(ROOT, entry))
+        if (!stats.isFile()) continue;
+        const size = stats.size;
+        const photoPath = parts.join('/');
+        photos.push({ camera, date, name, size, photoPath});
         }
 
         res.json(photos);
-    } catch {
+    } catch (err){
+        console.error(err);
         res.status(500).json({error: 'failed'})
     }
 }
