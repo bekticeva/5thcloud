@@ -4,8 +4,10 @@ import { useState } from "react"
 export default function PhotosPage (){
 
     const [photos, setPhotos] = useState([]);
-    const [selected, setSelected] = useState("all")
+    const [camera, setCamera] = useState("all")
     const [mode, setMode] = useState("all");
+    const [selected, setSelected] = useState([]);
+    const [selecting, setSelecting] = useState(false);
 
     useEffect(() => {
         fetch(`/api/photos`)
@@ -14,11 +16,12 @@ export default function PhotosPage (){
     },[])
 
     let visible = photos;
-    if (selected !== "all") visible = photos.filter((p) => p.camera === selected);
+    if (camera !== "all") visible = photos.filter((p) => p.camera === camera);
 
     const modeList = ["all", "day", "month"];
-    function groupKey(photo,mode){
-        if(mode=="month") return photo.date.slice(0,7)
+    function groupKey(photo,mode){ //*** handles the number of groups
+        if(mode=="month") return photo.date.slice(0,7);
+        if(mode == "all") return "all"
         return photo.date
     }
 
@@ -33,17 +36,35 @@ export default function PhotosPage (){
     const cameraList = [...new Set(photos.map((p)=>p.camera))]
     console.log(cameraList)
 
+    function toggle(path){
+        if(!selected.includes(path)){ setSelected([...selected, path])}
+        else {setSelected(selected.filter((p) => p !== path))}
+    }
+
+    function toggleSelecting(){
+        if (selecting) setSelected([]);
+        setSelecting(!selecting);
+    }
+
+    function toggleGroup(paths,allSelected){
+        if(allSelected){
+            setSelected([... selected.filter((p) => !paths.includes(p))])
+        }else {setSelected([... new Set([...selected, ...paths])])}
+    }
+
+    console.log(selected)
+
     return(
         <div>
-            <button style={{ fontWeight: selected === "all" ? "bold" : "normal" }} onClick={() => setSelected("all")} >
+            <button style={{ fontWeight: camera === "all" ? "bold" : "normal" }} onClick={() => setCamera("all")} >
                 all
             </button>
 
             {cameraList.map((c)=>(
                 <button 
                 key={c} 
-                style={{ fontWeight: selected === c ? "bold" : "normal" }}
-                onClick={() => setSelected(c)}>
+                style={{ fontWeight: camera === c ? "bold" : "normal" }}
+                onClick={() => setCamera(c)}>
                     {c}
                 </button>
             ))}
@@ -58,19 +79,35 @@ export default function PhotosPage (){
                 </button>
             ))}
 
+            <button onClick={() => toggleSelecting()} >
+                {selecting ? "Cancel" : "Select"}
+            </button>
+
             {
                 Object.entries(groups).map(([camera,days])=>(
                     <section key={camera}>
                     <h2>{camera}</h2>
                     {
-                        Object.entries(days).map(([date,items]) =>(
-                            <div key={date}>
-                                {mode !== "all" && <h3>{date}</h3>}
-                                {items.map((photo) => (
-                                    <div key={photo.path}>{photo.name}</div>
-                                ))}
-                            </div>
-                        ))
+                        Object.entries(days).map(([date,items]) =>{
+                            const groupPaths = items.map((p) => p.path);
+                            const allSelected = items.every((p) => selected.includes(p.path));
+                            return(<div key={date}>
+                                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                                    {selecting && (
+                                        <input type="checkbox"
+                                        checked ={allSelected}
+                                        onChange={() => toggleGroup(groupPaths,allSelected)} />
+                                    )}
+                                    {mode !== "all" && <h3>{date}</h3>}
+                                </div>
+                                    {items.map((photo) => (
+                                        <div key={photo.path}>
+                                            {selecting && (<input type="checkbox" checked={selected.includes(photo.path)} onChange={() => toggle(photo.path) }/>)}
+                                            {photo.name}
+                                        </div>
+                                    ))}
+                                </div>)
+                        })
                     }
                     </section>
                 ))
