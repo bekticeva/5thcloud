@@ -83,6 +83,10 @@ export default function PhotosPage (){
                 {selecting ? "Cancel" : "Select"}
             </button>
 
+            {selecting && selected.length > 0 && (
+                <button onClick={() => console.log("download started " + selected)} >Download selected ({selected.length})</button>
+            )}
+
             {
                 Object.entries(groups).map(([camera,days])=>(
                     <section key={camera}>

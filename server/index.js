@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path'
 
 const app = express();
+app.use(express.urlencoded({ extended: false, limit: '2mb' }));
 app.use(express.static(path.resolve('../frontend/dist')))
 const PORT = process.env.PORT || 3000;
 const ROOT = await fs.realpath(path.resolve(process.env.PHOTOS_DIR || '../photos'));
@@ -73,5 +74,31 @@ app.get('/api/download', async(req,res) => {
         res.status(404).json({error: 'not found'})
     }
 });
+
+app.post('/api/zip', async (req,res) => {
+    try {
+        console.log("ZIP ROUTE REACHED")
+        console.log(req.body.paths)
+        const files = JSON.parse(req.body.paths)
+        if (!Array.isArray(files)) return res.status(400).json({error:'Expected an array'})
+
+        const valid = [];
+        for(const f of files){
+            try {
+                const file = await comparePaths(String(f))
+                if(file == null) continue;
+                const stats = await fs.stat(file);
+                if (!stats.isFile()) continue;
+                valid.push(f)
+            } catch {
+                continue;
+            }
+        }
+        res.json(valid);
+    } catch {
+        res.status(400).json({error: 'Invalid paths'})
+    }
+})
+ 
 
 app.listen(PORT, '127.0.0.1', () => {console.log(`listening on  http://127.0.0.1:${PORT}`)});
