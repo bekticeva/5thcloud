@@ -164,4 +164,6 @@ thumbnails/
 *.nef
 *.jpg
 *.jpeg
+*.zip
+zip-test/
 
