@@ -3,6 +3,7 @@ import { dir, error } from 'node:console';
 import { stat } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path'
+import archiver from 'archiver';
 
 const app = express();
 app.use(express.urlencoded({ extended: false, limit: '2mb' }));
@@ -89,14 +90,27 @@ app.post('/api/zip', async (req,res) => {
                 if(file == null) continue;
                 const stats = await fs.stat(file);
                 if (!stats.isFile()) continue;
-                valid.push(f)
+                valid.push({name: f, file})
             } catch {
                 continue;
             }
         }
-        res.json(valid);
+        if (valid.length === 0) return res.status(400).json({ error: 'nothing to zip' });
+
+        //archiver
+        res.attachment('photos.zip');
+        const archive = archiver('zip', { store: true });
+        archive.on('error', () => res.destroy());
+        res.on('close', () => archive.abort());
+        archive.pipe(res);
+
+        for (const v of valid) {
+        archive.file(v.file, { name: v.name });
+        }
+        await archive.finalize();
     } catch {
-        res.status(400).json({error: 'Invalid paths'})
+        if (!res.headersSent) res.status(400).json({ error: 'bad request' });
+        else res.destroy();
     }
 })
  
